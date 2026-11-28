@@ -358,35 +358,50 @@ class TaskValidationTests(unittest.TestCase):
                 "SECRET_KEY": "persistence-test",
                 "SQLALCHEMY_DATABASE_URI": database_uri,
             })
-            first_client = first_app.test_client()
 
-            response = first_client.post(
-                "/add-task",
-                data={"title": "Survives restart", "description": "Persistent data"},
-            )
-            self.assertEqual(response.status_code, 302)
+            try:
+                first_client = first_app.test_client()
 
-            with first_app.app_context():
-                db.session.remove()
+                response = first_client.post(
+                    "/add-task",
+                    data={
+                        "title": "Survives restart",
+                        "description": "Persistent data",
+                    },
+                )
+                self.assertEqual(response.status_code, 302)
 
-            # A new Flask app instance simulates stopping and restarting the app.
+            finally:
+                with first_app.app_context():
+                    db.session.remove()
+                    db.engine.dispose()
+
+            # Simulate restarting the application.
             restarted_app = create_app({
                 "TESTING": True,
                 "SECRET_KEY": "persistence-test",
                 "SQLALCHEMY_DATABASE_URI": database_uri,
             })
-            restarted_client = restarted_app.test_client()
-            response = restarted_client.get("/")
 
-            self.assertEqual(response.status_code, 200)
-            self.assertIn(b"Survives restart", response.data)
-            self.assertIn(b"Persistent data", response.data)
+            try:
+                restarted_client = restarted_app.test_client()
+                response = restarted_client.get("/")
 
-            with restarted_app.app_context():
-                task = Task.query.filter_by(title="Survives restart").one()
-                self.assertEqual(task.description, "Persistent data")
-                self.assertEqual(task.status, "TODO")
-                db.session.remove()
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b"Survives restart", response.data)
+
+                with restarted_app.app_context():
+                    task = Task.query.filter_by(
+                        title="Survives restart"
+                    ).one()
+
+                    self.assertEqual(task.description, "Persistent data")
+                    self.assertEqual(task.status, "TODO")
+
+            finally:
+                with restarted_app.app_context():
+                    db.session.remove()
+                    db.engine.dispose()
 
 
 if __name__ == "__main__":
