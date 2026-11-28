@@ -1,9 +1,10 @@
 import unittest
+import tempfile
 from pathlib import Path
 
 from flask import Flask
 
-from app import db
+from app import create_app, db
 from app.models import Task
 from app.routes import init_routes
 
@@ -346,6 +347,46 @@ class TaskValidationTests(unittest.TestCase):
             response.data.index(b"Older task"),
         )
 
+
+    def test_tasks_persist_after_application_restart(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "persistence-test.db"
+            database_uri = f"sqlite:///{database_path}"
+
+            first_app = create_app({
+                "TESTING": True,
+                "SECRET_KEY": "persistence-test",
+                "SQLALCHEMY_DATABASE_URI": database_uri,
+            })
+            first_client = first_app.test_client()
+
+            response = first_client.post(
+                "/add-task",
+                data={"title": "Survives restart", "description": "Persistent data"},
+            )
+            self.assertEqual(response.status_code, 302)
+
+            with first_app.app_context():
+                db.session.remove()
+
+            # A new Flask app instance simulates stopping and restarting the app.
+            restarted_app = create_app({
+                "TESTING": True,
+                "SECRET_KEY": "persistence-test",
+                "SQLALCHEMY_DATABASE_URI": database_uri,
+            })
+            restarted_client = restarted_app.test_client()
+            response = restarted_client.get("/")
+
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(b"Survives restart", response.data)
+            self.assertIn(b"Persistent data", response.data)
+
+            with restarted_app.app_context():
+                task = Task.query.filter_by(title="Survives restart").one()
+                self.assertEqual(task.description, "Persistent data")
+                self.assertEqual(task.status, "TODO")
+                db.session.remove()
 
 
 if __name__ == "__main__":
