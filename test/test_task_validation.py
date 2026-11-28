@@ -404,5 +404,72 @@ class TaskValidationTests(unittest.TestCase):
                     db.engine.dispose()
 
 
+class CsrfProtectionTests(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app({
+            "TESTING": True,
+            "WTF_CSRF_ENABLED": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        })
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        with self.app.app_context():
+            db.session.remove()
+            db.drop_all()
+            db.engine.dispose()
+
+    def _get_csrf_token(self):
+        import re
+
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        match = re.search(
+            rb'name="csrf_token" type="hidden" value="([^"]+)"',
+            response.data,
+        )
+        self.assertIsNotNone(match, "The page should render a CSRF token.")
+        return match.group(1).decode()
+
+    def test_post_without_csrf_token_is_rejected(self):
+        response = self.client.post(
+            "/add-task",
+            data={"title": "Blocked request", "description": ""},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        with self.app.app_context():
+            self.assertEqual(Task.query.count(), 0)
+
+    def test_post_with_csrf_token_is_accepted(self):
+        token = self._get_csrf_token()
+        response = self.client.post(
+            "/add-task",
+            data={
+                "csrf_token": token,
+                "title": "Valid CSRF request",
+                "description": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        with self.app.app_context():
+            task = Task.query.one()
+            self.assertEqual(task.title, "Valid CSRF request")
+
+    def test_every_post_form_renders_a_csrf_token(self):
+        with self.app.app_context():
+            db.session.add_all([
+                Task(title="Todo task", status="TODO"),
+                Task(title="Progress task", status="IN_PROGRESS"),
+                Task(title="Done task", status="DONE"),
+            ])
+            db.session.commit()
+
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data.count(b'name="csrf_token"'), 13)
+
+
 if __name__ == "__main__":
     unittest.main()
