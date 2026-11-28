@@ -25,6 +25,7 @@
       <div class="dialog-actions">
         <a class="pixel-button" href="#">Cancel</a>
         <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
           <button class="pixel-button delete-confirm-button" type="submit">Delete task</button>
         </form>
       </div>
@@ -36,6 +37,7 @@
   <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-title-{{ task.id }}">
     <header class="dialog-head"><h2 id="edit-title-{{ task.id }}">Edit task</h2><a class="close-button" href="#" aria-label="Close">×</a></header>
     <form class="dialog-body" action="{{ url_for('edit_task', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
       <label for="edit-title-input-{{ task.id }}">Title <span class="required">*</span></label>
       <input id="edit-title-input-{{ task.id }}" name="title" type="text" value="{{ task.title }}" maxlength="100" required>
       <label for="edit-description-{{ task.id }}">Description <span class="optional">(optional)</span></label>
@@ -119,10 +121,12 @@
               <p class="task-meta">Created {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
               <div class="status-actions">
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
                   <input type="hidden" name="status" value="IN_PROGRESS">
                   <button class="pixel-button small-button" type="submit">→ In Progress</button>
                 </form>
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
                   <input type="hidden" name="status" value="DONE">
                   <button class="pixel-button small-button dark-button" type="submit">✓ Completed</button>
                 </form>
@@ -151,10 +155,12 @@
               <p class="task-meta">Created {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
               <div class="status-actions">
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
                   <input type="hidden" name="status" value="TODO">
                   <button class="pixel-button small-button" type="submit">← To Do</button>
                 </form>
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
                   <input type="hidden" name="status" value="DONE">
                   <button class="pixel-button small-button dark-button" type="submit">✓ Completed</button>
                 </form>
@@ -183,10 +189,12 @@
               <p class="task-meta">Created {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
               <div class="status-actions">
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
                   <input type="hidden" name="status" value="IN_PROGRESS">
                   <button class="pixel-button small-button" type="submit">← In Progress</button>
                 </form>
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
+          {{ csrf_token() }}
                   <input type="hidden" name="status" value="TODO">
                   <button class="pixel-button small-button dark-button" type="submit">↶ To Do</button>
                 </form>
@@ -211,6 +219,7 @@
         <a class="close-button" href="#" aria-label="Close">×</a>
       </header>
       <form class="dialog-body" action="{{ url_for('add_task') }}" method="POST">
+          {{ csrf_token() }}
         <label for="title">Title <span class="required">*</span></label>
         <input id="title" name="title" type="text" maxlength="100" placeholder="What needs to be done?" required>
         <label for="description">Description <span class="optional">(optional)</span></label>
