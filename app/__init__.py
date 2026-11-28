@@ -5,7 +5,7 @@ import os
 db = SQLAlchemy()
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
 
     app.config["SECRET_KEY"] = os.environ.get(
@@ -16,6 +16,10 @@ def create_app():
     # SQLite database
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///tasks.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+    # Allow tests and alternate deployments to override default settings.
+    if test_config:
+        app.config.update(test_config)
 
     db.init_app(app)
 
