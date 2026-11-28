@@ -156,13 +156,20 @@ To inspect the current database revision:
 flask --app run.py db current
 ```
 
-**Existing database created by an earlier version:** back up `tasks.db` first. The initial migration creates the `tasks` table, so do not run `db upgrade` against an existing database that already has this table. If its schema matches the initial migration, mark it as already being at that revision without changing its data:
+**Existing database created by an earlier version:** stop the application and back up `instance/tasks.db` first. The initial migration creates the `tasks` table, so do not run `db upgrade` against an existing database before baselining it. The known legacy schema declares `tasks.status` as BOOLEAN even though it stores the textual values TODO, IN_PROGRESS, and DONE. In PowerShell, first clear any test database override:
+
+```powershell
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+```
+
+Then mark the existing database at the initial revision and apply the compatibility migration:
 
 ```bash
 flask --app run.py db stamp 20261128_0001
+flask --app run.py db upgrade
 ```
 
-Only use `stamp` after confirming the existing table has the expected columns and types. If the schema differs, create a suitable baseline migration instead of stamping blindly. The database file is intentionally excluded from version control; each local installation maintains its own task data.
+Migration `20261128_0002` changes the legacy `status` column declaration to `VARCHAR(20)` while preserving the stored status values. Use this procedure only after confirming the expected legacy columns and textual status values. If the schema or values differ, stop and inspect the database instead of stamping it. The database file is intentionally excluded from version control; each local installation maintains its own task data.
 
 Each task stores:
 - A unique ID
@@ -324,13 +331,20 @@ flask --app run.py db upgrade
 flask --app run.py db current
 ```
 
-**پایگاه داده‌های موجود از نسخه قبلی:** ابتدا از فایل `tasks.db` نسخه پشتیبان تهیه کنید. Migration اولیه جدول `tasks` را ایجاد می‌کند؛ بنابراین اگر این جدول از قبل وجود دارد، بدون بررسی نباید `db upgrade` اجرا شود. اگر ساختار جدول موجود دقیقاً با Migration اولیه مطابقت دارد، می‌توانید بدون تغییر داده‌ها، نسخه فعلی را ثبت کنید:
+**پایگاه داده‌های موجود از نسخه قبلی:** ابتدا برنامه را متوقف کرده و از فایل `instance/tasks.db` نسخه پشتیبان تهیه کنید. Migration اولیه جدول `tasks` را ایجاد می‌کند؛ بنابراین برای دیتابیسی که این جدول را از قبل دارد، ابتدا باید نسخه مبنا ثبت شود. در ساختار قدیمی شناخته‌شده، ستون `tasks.status` از نوع BOOLEAN تعریف شده، اما مقادیر متنی TODO، IN_PROGRESS و DONE را ذخیره می‌کند. در PowerShell ابتدا متغیر محیطی دیتابیس آزمایشی را پاک کنید:
+
+```powershell
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+```
+
+سپس نسخه اولیه را ثبت و Migration سازگاری را اجرا کنید:
 
 ```bash
 flask --app run.py db stamp 20261128_0001
+flask --app run.py db upgrade
 ```
 
-دستور `stamp` فقط پس از بررسی ستون‌ها و نوع داده‌ها استفاده شود. اگر ساختار متفاوت است، ابتدا باید Migration مبنا متناسب با همان ساختار تهیه شود. فایل پایگاه داده عمداً در Git ثبت نمی‌شود و هر نصب محلی اطلاعات مستقل خود را دارد.
+Migration شماره `20261128_0002` تعریف ستون قدیمی `status` را به `VARCHAR(20)` تبدیل می‌کند و مقادیر متنی وضعیت‌ها را حفظ می‌کند. این مراحل را فقط پس از بررسی ستون‌ها و مقادیر وضعیت اجرا کنید. اگر ساختار یا مقادیر متفاوت است، قبل از اجرای Migration پایگاه داده را بررسی کنید. فایل پایگاه داده عمداً در Git ثبت نمی‌شود و هر نصب محلی اطلاعات مستقل خود را دارد.
 
 اطلاعات هر وظیفه شامل شناسه یکتا، عنوان، توضیحات اختیاری، وضعیت و زمان ایجاد است.
 
