@@ -2,28 +2,18 @@ import unittest
 import tempfile
 from pathlib import Path
 
-from flask import Flask
-
 from app import create_app, db
 from app.models import Task
-from app.routes import init_routes
 
 
 class TaskValidationTests(unittest.TestCase):
     def setUp(self):
-        template_folder = Path(__file__).resolve().parents[1] / "app" / "templates"
-        self.app = Flask(__name__, template_folder=str(template_folder))
-        self.app.config.update(
-            SECRET_KEY="test",
-            SQLALCHEMY_DATABASE_URI="sqlite://",
-            SQLALCHEMY_TRACK_MODIFICATIONS=False,
-        )
-        db.init_app(self.app)
-        init_routes(self.app)
-
-        with self.app.app_context():
-            db.create_all()
-
+        self.app = create_app({
+            "TESTING": True,
+            "SECRET_KEY": "test",
+            "WTF_CSRF_ENABLED": False,
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        })
         self.client = self.app.test_client()
 
     def tearDown(self):
@@ -357,6 +347,7 @@ class TaskValidationTests(unittest.TestCase):
                 "TESTING": True,
                 "SECRET_KEY": "persistence-test",
                 "SQLALCHEMY_DATABASE_URI": database_uri,
+                "WTF_CSRF_ENABLED": False,
             })
 
             try:
