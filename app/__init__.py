@@ -3,7 +3,7 @@ import secrets
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, generate_csrf
 from flask_migrate import Migrate
 
 db = SQLAlchemy()
@@ -28,6 +28,11 @@ def create_app(test_config=None):
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
+
+    # Make the token helper available to every Jinja template.
+    @app.context_processor
+    def inject_csrf_token():
+        return {"csrf_token": generate_csrf}
 
     # Tests use an isolated database. Production schema changes are managed
     # exclusively through Flask-Migrate (flask db upgrade).
