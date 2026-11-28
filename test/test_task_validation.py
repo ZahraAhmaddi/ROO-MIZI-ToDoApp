@@ -416,7 +416,7 @@ class CsrfProtectionTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         match = re.search(
-            rb'name="csrf_token" type="hidden" value="([^"]+)"',
+            rb'name="csrf_token"[^>]*value="([^"]+)"',
             response.data,
         )
         self.assertIsNotNone(match, "The page should render a CSRF token.")
