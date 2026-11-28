@@ -23,7 +23,11 @@ ROO MIZI is a task management web application developed as part of a Software En
 - **Task limits:** Titles can contain up to 100 characters; descriptions can contain up to 2,000 characters.
 - **Persistent storage:** Save task data in a local SQLite database.
 - **Creation timestamps:** Display when each task was created.
-- **Pixel-art interface:** Responsive task board with light/dark theme support.
+- **Task details:** View a task's description in a separate dialog.
+- **Column counters and empty states:** Show the number of tasks in each column and a clear state when a column is empty.
+- **Feedback messages:** Display success and error messages after user actions.
+- **Pixel-art interface:** Responsive task board with light/dark theme support and saved theme preference.
+- **Task ordering:** Display the newest tasks first.
 
 ## Technologies
 
@@ -52,14 +56,22 @@ ROO-MIZI-ToDoApp/
 │       └── js/
 │           └── main.js
 ├── Documents/
-│   ├── Product_Backlog.docx
-│   ├── Sprint1_Backlog.docx
-│   ├── Sprint1_Coordination_Meetings_Report.docx
-│   ├── Sprint1_Performance_Report.docx
-│   └── Sprint1_Review.docx
+│   ├── Sprint1/
+│   │   ├── Product_Backlog.docx
+│   │   ├── Sprint1_Backlog.docx
+│   │   ├── Sprint1_Coordination_Meetings_Report.docx
+│   │   ├── Sprint1_Performance_Report.docx
+│   │   └── Sprint1_Review.docx
+│   └── Sprint2/
+│       ├── Product_Backlog.docx
+│       ├── Sprint2_Backlog.docx
+│       ├── Sprint2_Coordination_Meetings_Report.docx
+│       ├── Sprint2_Performance_Report.docx
+│       └── Sprint2_review.docx
 ├── migrations/
 │   ├── versions/
-│   │   └── 20261128_0001_initial.py
+│   │   ├── 20261128_0001_initial.py
+│   │   └── 20261128_0002_status_string.py
 │   ├── env.py
 │   └── alembic.ini
 ├── test/
@@ -205,13 +217,19 @@ This project is developed for a Software Engineering course using the Scrum fram
 - **محدودیت طول:** حداکثر ۱۰۰ نویسه برای عنوان و ۲۰۰۰ نویسه برای توضیحات.
 - **ذخیره‌سازی پایدار:** نگهداری اطلاعات در پایگاه داده محلی SQLite.
 - **زمان ایجاد:** نمایش زمان ثبت هر وظیفه.
-- **رابط کاربری پیکسلی:** طراحی برد وظایف با پشتیبانی از پوسته روشن و تاریک.
+- **جزئیات وظیفه:** نمایش توضیحات هر وظیفه در پنجره‌ای جداگانه.
+- **شمارنده ستون‌ها و حالت خالی:** نمایش تعداد وظایف هر ستون و پیام مناسب برای ستون‌های بدون وظیفه.
+- **پیام‌های بازخورد:** نمایش پیام موفقیت یا خطا پس از عملیات کاربر.
+- **مرتب‌سازی وظایف:** نمایش وظایف بر اساس جدیدترین زمان ایجاد.
+- **رابط کاربری پیکسلی:** طراحی واکنش‌گرای برد وظایف با پوسته روشن و تاریک و ذخیره ترجیح پوسته کاربر.
 
 ## فناوری‌های مورد استفاده
 
 - Python
 - Flask
 - Flask-SQLAlchemy
+- Flask-WTF (محافظت در برابر CSRF)
+- Flask-Migrate / Alembic (مدیریت Migration پایگاه داده)
 - SQLite
 - HTML، CSS و JavaScript
 - قالب‌های Jinja
@@ -232,11 +250,18 @@ ROO-MIZI-ToDoApp/
 │       └── js/
 │           └── main.js
 ├── Documents/
-│   ├── Product_Backlog.docx
-│   ├── Sprint1_Backlog.docx
-│   ├── Sprint1_Coordination_Meetings_Report.docx
-│   ├── Sprint1_Performance_Report.docx
-│   └── Sprint1_Review.docx
+│   ├── Sprint1/
+│   │   ├── Product_Backlog.docx
+│   │   ├── Sprint1_Backlog.docx
+│   │   ├── Sprint1_Coordination_Meetings_Report.docx
+│   │   ├── Sprint1_Performance_Report.docx
+│   │   └── Sprint1_Review.docx
+│   └── Sprint2/
+│       ├── Product_Backlog.docx
+│       ├── Sprint2_Backlog.docx
+│       ├── Sprint2_Coordination_Meetings_Report.docx
+│       ├── Sprint2_Performance_Report.docx
+│       └── Sprint2_review.docx
 ├── test/
 │   └── test_task_validation.py
 ├── .gitignore
