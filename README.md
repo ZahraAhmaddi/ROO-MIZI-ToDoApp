@@ -173,7 +173,7 @@ Each task stores:
 
 ## Configuration
 
-The application reads its Flask secret key from the `SECRET_KEY` environment variable. If it is not set, a temporary random key is generated for local development; sessions and CSRF tokens will not remain valid after restarting the application. For deployment, configure a long, random, private `SECRET_KEY` through the hosting environment and keep it stable between restarts. Never commit the secret to the repository. All POST forms are protected by Flask-WTF CSRF validation.
+The application reads its database connection string from `DATABASE_URL` (default: `sqlite:///tasks.db`) and its Flask secret key from the `SECRET_KEY` environment variable. If it is not set, a temporary random key is generated for local development; sessions and CSRF tokens will not remain valid after restarting the application. For deployment, configure a long, random, private `SECRET_KEY` through the hosting environment and keep it stable between restarts. Never commit the secret to the repository. All POST forms are protected by Flask-WTF CSRF validation.
 
 ## Development
 
@@ -336,7 +336,7 @@ flask --app run.py db stamp 20261128_0001
 
 ## تنظیمات
 
-کلید امنیتی Flask از متغیر محیطی `SECRET_KEY` خوانده می‌شود. اگر این متغیر تنظیم نشده باشد، برای اجرای محلی یک کلید تصادفی موقت ساخته می‌شود؛ در نتیجه نشست‌ها و توکن‌های CSRF پس از راه‌اندازی مجدد معتبر نخواهند ماند. برای استقرار، یک کلید تصادفی، خصوصی و ثابت در متغیرهای محیطی میزبان تنظیم کنید و آن را در مخزن قرار ندهید. تمام فرم‌های POST با Flask-WTF در برابر CSRF محافظت می‌شوند.
+آدرس پایگاه داده از متغیر محیطی `DATABASE_URL` (با مقدار پیش‌فرض `sqlite:///tasks.db`) و کلید امنیتی Flask از متغیر محیطی `SECRET_KEY` خوانده می‌شود. اگر این متغیر تنظیم نشده باشد، برای اجرای محلی یک کلید تصادفی موقت ساخته می‌شود؛ در نتیجه نشست‌ها و توکن‌های CSRF پس از راه‌اندازی مجدد معتبر نخواهند ماند. برای استقرار، یک کلید تصادفی، خصوصی و ثابت در متغیرهای محیطی میزبان تنظیم کنید و آن را در مخزن قرار ندهید. تمام فرم‌های POST با Flask-WTF در برابر CSRF محافظت می‌شوند.
 
 ## روند توسعه
 
