@@ -1,18 +1,33 @@
 ROO MIZI database migrations
 ================================
 
-Install dependencies with `python -m pip install -r requirements.txt`.
+Install dependencies with:
 
-Apply migrations to the configured database:
+    python -m pip install -r requirements.txt
+
+For a new database, apply the initial migration:
 
     flask --app run.py db upgrade
 
-Create a new migration after changing SQLAlchemy models:
+When SQLAlchemy models change, generate a migration, review the generated
+Python file, and then apply it:
 
     flask --app run.py db migrate -m "Describe schema change"
+    flask --app run.py db upgrade
 
-Review generated migration files before applying them. To inspect the current revision:
+Inspect the current revision with:
 
     flask --app run.py db current
 
-The initial migration creates the `tasks` table. Existing databases created by the previous `db.create_all()` implementation should be baselined at the initial revision only after confirming that their schema matches the migration. See the project README for the safe existing-database procedure.
+Existing database created by the previous db.create_all() implementation:
+1. Stop the application and back up tasks.db.
+2. Confirm that the existing tasks table has the same columns and types as
+   migrations/versions/20261128_0001_initial.py.
+3. If (and only if) the schema matches, mark the database as being at the
+   initial revision without changing its task data:
+
+       flask --app run.py db stamp 20261128_0001
+
+Do not run db upgrade against an existing tasks table before baselining it:
+the initial migration creates that table. If the schema differs, prepare a
+baseline migration that matches the actual database instead of stamping it.
