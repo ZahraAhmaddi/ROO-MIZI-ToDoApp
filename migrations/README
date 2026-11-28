@@ -1,0 +1,40 @@
+ROO MIZI database migrations
+================================
+
+Install dependencies with:
+
+    python -m pip install -r requirements.txt
+
+For a new database, apply all migrations:
+
+    flask --app run.py db upgrade
+
+When SQLAlchemy models change, generate a migration, review the generated
+Python file, and then apply it:
+
+    flask --app run.py db migrate -m "Describe schema change"
+    flask --app run.py db upgrade
+
+Inspect the current revision with:
+
+    flask --app run.py db current
+
+Existing database created by the previous db.create_all() implementation:
+1. Stop the application and back up instance/tasks.db.
+2. Confirm that the existing tasks table contains the expected columns and
+   that its status values are textual values (TODO, IN_PROGRESS, DONE).
+3. Make sure DATABASE_URL is unset so Flask uses the default
+   instance/tasks.db database.
+4. Mark the existing database at the initial revision, then apply the
+   compatibility migration. The stamp command does not alter task data or
+   the table schema; migration 20261128_0002 converts a legacy BOOLEAN
+   declaration for tasks.status to VARCHAR(20), preserving the text values:
+
+       flask --app run.py db stamp 20261128_0001
+       flask --app run.py db upgrade
+
+Do not run db upgrade against an existing tasks table before baselining it:
+the initial migration creates that table. The compatibility migration is
+designed for the known legacy schema where status is declared BOOLEAN while
+containing textual status values. If the schema or stored values differ,
+stop and inspect the database rather than stamping it.

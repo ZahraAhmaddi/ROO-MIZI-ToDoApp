@@ -30,6 +30,8 @@ ROO MIZI is a task management web application developed as part of a Software En
 - Python
 - Flask
 - Flask-SQLAlchemy
+- Flask-WTF (CSRF protection)
+- Flask-Migrate / Alembic (database migrations)
 - SQLite
 - HTML, CSS, and JavaScript
 - Jinja templates
@@ -55,6 +57,11 @@ ROO-MIZI-ToDoApp/
 │   ├── Sprint1_Coordination_Meetings_Report.docx
 │   ├── Sprint1_Performance_Report.docx
 │   └── Sprint1_Review.docx
+├── migrations/
+│   ├── versions/
+│   │   └── 20261128_0001_initial.py
+│   ├── env.py
+│   └── alembic.ini
 ├── test/
 │   └── test_task_validation.py
 ├── .gitignore
@@ -114,6 +121,8 @@ With the virtual environment activated, run:
 python -m unittest discover -s test -v
 ```
 
+The current suite contains **23 automated tests** covering input validation and field limits, task creation/editing/deletion, status changes, missing-task handling, board rendering and ordering, persistence across an application restart, and CSRF protection (including rejection of requests without a valid token).
+
 ## Task Statuses
 
 | Status | Meaning |
@@ -124,9 +133,43 @@ python -m unittest discover -s test -v
 
 New tasks are created with the TODO status by default.
 
-## Data Storage
+## Database Setup and Migrations
 
-The application uses SQLite through Flask-SQLAlchemy. The database is created locally when the application starts. The database file is intentionally excluded from version control; each local installation maintains its own task data.
+The application uses SQLite through Flask-SQLAlchemy. Production startup does not create or alter database tables automatically. Database schema changes are managed with Flask-Migrate (Alembic).
+
+For a **new installation**, initialize the database with:
+
+```bash
+flask --app run.py db upgrade
+```
+
+When SQLAlchemy models change, generate and review a migration, then apply it:
+
+```bash
+flask --app run.py db migrate -m "Describe the schema change"
+flask --app run.py db upgrade
+```
+
+To inspect the current database revision:
+
+```bash
+flask --app run.py db current
+```
+
+**Existing database created by an earlier version:** stop the application and back up `instance/tasks.db` first. The initial migration creates the `tasks` table, so do not run `db upgrade` against an existing database before baselining it. The known legacy schema declares `tasks.status` as BOOLEAN even though it stores the textual values TODO, IN_PROGRESS, and DONE. In PowerShell, first clear any test database override:
+
+```powershell
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+```
+
+Then mark the existing database at the initial revision and apply the compatibility migration:
+
+```bash
+flask --app run.py db stamp 20261128_0001
+flask --app run.py db upgrade
+```
+
+Migration `20261128_0002` changes the legacy `status` column declaration to `VARCHAR(20)` while preserving the stored status values. Use this procedure only after confirming the expected legacy columns and textual status values. If the schema or values differ, stop and inspect the database instead of stamping it. The database file is intentionally excluded from version control; each local installation maintains its own task data.
 
 Each task stores:
 - A unique ID
@@ -137,7 +180,7 @@ Each task stores:
 
 ## Configuration
 
-The application reads its Flask secret key from the `SECRET_KEY` environment variable. If it is not set, the application uses a development fallback. Set a private value through the environment when deploying beyond local development.
+The application reads its database connection string from `DATABASE_URL` (default: `sqlite:///tasks.db`) and its Flask secret key from the `SECRET_KEY` environment variable. If it is not set, a temporary random key is generated for local development; sessions and CSRF tokens will not remain valid after restarting the application. For deployment, configure a long, random, private `SECRET_KEY` through the hosting environment and keep it stable between restarts. Never commit the secret to the repository. All POST forms are protected by Flask-WTF CSRF validation.
 
 ## Development
 
@@ -253,6 +296,8 @@ python run.py
 python -m unittest discover -s test -v
 ```
 
+مجموعه فعلی شامل **۲۳ تست خودکار** است و اعتبارسنجی ورودی‌ها و محدودیت طول فیلدها، ایجاد/ویرایش/حذف وظایف، تغییر وضعیت، مدیریت شناسه ناموجود، نمایش و ترتیب برد، ماندگاری اطلاعات پس از راه‌اندازی مجدد برنامه و محافظت CSRF (از جمله رد درخواست فاقد توکن معتبر) را پوشش می‌دهد.
+
 ## وضعیت وظایف
 
 | وضعیت | توضیح |
@@ -263,15 +308,49 @@ python -m unittest discover -s test -v
 
 تمام وظایف جدید به‌صورت پیش‌فرض با وضعیت TODO ثبت می‌شوند.
 
-## ذخیره‌سازی اطلاعات
+## پایگاه داده و Migration
 
-برای ذخیره اطلاعات از SQLite و Flask-SQLAlchemy استفاده می‌شود. پایگاه داده هنگام اجرای برنامه به‌صورت محلی ایجاد می‌شود. فایل پایگاه داده عمداً در Git ثبت نمی‌شود و هر نصب محلی، اطلاعات وظایف مستقل خود را دارد.
+برای ذخیره اطلاعات از SQLite و Flask-SQLAlchemy استفاده می‌شود. در اجرای عادی برنامه، ساختار جداول به‌صورت خودکار ایجاد یا تغییر داده نمی‌شود؛ مدیریت تغییرات ساختار پایگاه داده با Flask-Migrate و Alembic انجام می‌شود.
+
+برای نصب جدید، پس از نصب وابستگی‌ها دستور زیر را اجرا کنید:
+
+```bash
+flask --app run.py db upgrade
+```
+
+پس از تغییر مدل‌ها، Migration را تولید و بررسی کرده و سپس اعمال کنید:
+
+```bash
+flask --app run.py db migrate -m "Describe the schema change"
+flask --app run.py db upgrade
+```
+
+برای مشاهده نسخه فعلی پایگاه داده:
+
+```bash
+flask --app run.py db current
+```
+
+**پایگاه داده‌های موجود از نسخه قبلی:** ابتدا برنامه را متوقف کرده و از فایل `instance/tasks.db` نسخه پشتیبان تهیه کنید. Migration اولیه جدول `tasks` را ایجاد می‌کند؛ بنابراین برای دیتابیسی که این جدول را از قبل دارد، ابتدا باید نسخه مبنا ثبت شود. در ساختار قدیمی شناخته‌شده، ستون `tasks.status` از نوع BOOLEAN تعریف شده، اما مقادیر متنی TODO، IN_PROGRESS و DONE را ذخیره می‌کند. در PowerShell ابتدا متغیر محیطی دیتابیس آزمایشی را پاک کنید:
+
+```powershell
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+```
+
+سپس نسخه اولیه را ثبت و Migration سازگاری را اجرا کنید:
+
+```bash
+flask --app run.py db stamp 20261128_0001
+flask --app run.py db upgrade
+```
+
+Migration شماره `20261128_0002` تعریف ستون قدیمی `status` را به `VARCHAR(20)` تبدیل می‌کند و مقادیر متنی وضعیت‌ها را حفظ می‌کند. این مراحل را فقط پس از بررسی ستون‌ها و مقادیر وضعیت اجرا کنید. اگر ساختار یا مقادیر متفاوت است، قبل از اجرای Migration پایگاه داده را بررسی کنید. فایل پایگاه داده عمداً در Git ثبت نمی‌شود و هر نصب محلی اطلاعات مستقل خود را دارد.
 
 اطلاعات هر وظیفه شامل شناسه یکتا، عنوان، توضیحات اختیاری، وضعیت و زمان ایجاد است.
 
 ## تنظیمات
 
-کلید امنیتی Flask از متغیر محیطی `SECRET_KEY` خوانده می‌شود. در صورت تنظیم‌نشدن این متغیر، برنامه از یک مقدار پیش‌فرض مخصوص توسعه استفاده می‌کند. برای استقرار خارج از محیط توسعه، باید مقدار خصوصی و امنی برای آن تنظیم شود.
+آدرس پایگاه داده از متغیر محیطی `DATABASE_URL` (با مقدار پیش‌فرض `sqlite:///tasks.db`) و کلید امنیتی Flask از متغیر محیطی `SECRET_KEY` خوانده می‌شود. اگر این متغیر تنظیم نشده باشد، برای اجرای محلی یک کلید تصادفی موقت ساخته می‌شود؛ در نتیجه نشست‌ها و توکن‌های CSRF پس از راه‌اندازی مجدد معتبر نخواهند ماند. برای استقرار، یک کلید تصادفی، خصوصی و ثابت در متغیرهای محیطی میزبان تنظیم کنید و آن را در مخزن قرار ندهید. تمام فرم‌های POST با Flask-WTF در برابر CSRF محافظت می‌شوند.
 
 ## روند توسعه
 
