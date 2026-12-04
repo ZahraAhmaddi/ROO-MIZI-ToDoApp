@@ -14,6 +14,7 @@ The evaluation focuses on four characteristics relevant to the application's sco
 - Reliability
 - Security
 - Interaction Capability
+- Maintainability
 
 The evaluation is based on the implemented application and the available automated test results. It is not a formal certification or a complete usability, penetration, or performance assessment.
 
@@ -82,6 +83,19 @@ python -m unittest discover -s test -v
 
 **Assessment:** The implementation provides the expected interaction mechanisms, but the available evidence is insufficient for a strong usability or accessibility conclusion.
 
+### 3.5 Maintainability
+
+**Purpose:** Evaluate how easily the software can be understood, tested, and modified.
+
+| Aspect | Evidence and evaluation |
+|---|---|
+| Modularity | Application responsibilities are separated across configuration, data models, request routes, templates, and static assets. |
+| Analyzability | The separation of backend routes and data models makes the main application responsibilities easier to locate and inspect. |
+| Modifiability | Changes to task data definitions and request handling can generally be made in their respective modules rather than in one monolithic file. |
+| Testability | The project has an automated test suite with 28 passing tests, providing a repeatable way to check behavior after changes. |
+
+**Assessment:** Satisfactory at the current project scale. The modular structure and automated tests support maintenance, although no formal maintainability metrics, complexity analysis, or change-effort study was performed.
+
 ## 4. Summary of Results
 
 | Quality characteristic | Result | Evidence strength |
@@ -90,6 +104,7 @@ python -m unittest discover -s test -v
 | Reliability | Satisfactory within tested scenarios | Rollback tests and source inspection |
 | Security | Basic safeguards present | Source inspection and CSRF test |
 | Interaction Capability | Partially evaluated | Static UI inspection; no usability study |
+| Maintainability | Satisfactory for the current project scale | Modular source structure and automated tests |
 
 ## 5. Limitations and Improvement Opportunities
 
@@ -99,10 +114,11 @@ python -m unittest discover -s test -v
 4. Evaluate behavior under higher task volumes and repeated use.
 5. Consider a stable environment-provided `SECRET_KEY` for deployments where sessions must remain valid across application restarts.
 6. If the database schema changes in future versions, use a migration mechanism; `db.create_all()` does not modify existing table schemas.
+7. Keep modules focused and add or update automated tests whenever application behavior changes; consider complexity and maintainability checks as the project grows.
 
 ## 6. Conclusion
 
-Based on the available evidence, ROO MIZI demonstrates satisfactory functional suitability and reliability within the scenarios covered by its automated tests. Basic security controls are implemented and partially verified. Interaction capability is present at the implementation level, but requires manual usability and accessibility evaluation for a more complete conclusion.
+Based on the available evidence, ROO MIZI demonstrates satisfactory functional suitability and reliability within the scenarios covered by its automated tests. Basic security controls are implemented and partially verified. Interaction capability is present at the implementation level, but requires manual usability and accessibility evaluation for a more complete conclusion. Maintainability is satisfactory for the current project scale because responsibilities are separated into modules and automated tests support regression checking; this assessment is not based on formal maintainability metrics.
 
 The recorded automated test execution achieved **28/28 passing tests (100%)**. This result represents the pass rate of the current test suite, not a guarantee of defect-free software or a complete measure of product quality.
 
@@ -125,6 +141,7 @@ The recorded automated test execution achieved **28/28 passing tests (100%)**. T
 - قابلیت اطمینان (Reliability)
 - امنیت (Security)
 - قابلیت تعامل (Interaction Capability)
+- نگهداشت‌پذیری (Maintainability)
 
 این ارزیابی بر اساس پیاده‌سازی موجود و نتایج آزمون‌های خودکار در دسترس انجام شده است. این گزارش گواهی رسمی کیفیت محسوب نمی‌شود و جایگزین ارزیابی کامل کاربردپذیری، آزمون نفوذ یا سنجش عملکرد نیست.
 
@@ -194,6 +211,19 @@ python -m unittest discover -s test -v
 
 **ارزیابی:** سازوکارهای مورد انتظار برای تعامل در پیاده‌سازی وجود دارند؛ اما شواهد موجود برای نتیجه‌گیری قطعی درباره کاربردپذیری یا دسترس‌پذیری کافی نیستند.
 
+### ۳.۵. نگهداشت‌پذیری (Maintainability)
+
+**هدف:** ارزیابی میزان سهولت درک، آزمون و اعمال تغییرات در نرم‌افزار.
+
+| جنبه | شواهد و ارزیابی |
+|---|---|
+| ماژولار بودن | مسئولیت‌های برنامه میان فایل‌های پیکربندی، مدل‌های داده، مسیرهای درخواست، قالب‌ها و فایل‌های ایستا تفکیک شده‌اند. |
+| تحلیل‌پذیری | جداسازی مسیرهای سمت سرور از مدل‌های داده، یافتن و بررسی مسئولیت‌های اصلی برنامه را آسان‌تر می‌کند. |
+| تغییرپذیری | تغییر در تعریف داده‌های وظیفه و منطق پردازش درخواست‌ها معمولاً در ماژول‌های مربوط به همان بخش انجام می‌شود، نه در یک فایل یکپارچه و بزرگ. |
+| آزمون‌پذیری | پروژه دارای مجموعه آزمون خودکار با ۲۸ آزمون موفق است که امکان بررسی تکرارپذیر رفتار برنامه پس از تغییرات را فراهم می‌کند. |
+
+**ارزیابی:** در مقیاس فعلی پروژه رضایت‌بخش است. ساختار ماژولار و آزمون‌های خودکار از نگهداشت برنامه پشتیبانی می‌کنند؛ بااین‌حال، سنجه‌های رسمی نگهداشت‌پذیری، تحلیل پیچیدگی یا بررسی زمان و تلاش لازم برای اعمال تغییرات انجام نشده است.
+
 ## ۴. خلاصه نتایج
 
 | ویژگی کیفیت | نتیجه | میزان اتکاپذیری شواهد |
@@ -202,6 +232,7 @@ python -m unittest discover -s test -v
 | قابلیت اطمینان | رضایت‌بخش در سناریوهای آزموده‌شده | آزمون‌های Rollback و بررسی کد منبع |
 | امنیت | کنترل‌های پایه پیاده‌سازی شده‌اند | بررسی کد منبع و آزمون CSRF |
 | قابلیت تعامل | ارزیابی‌شده به‌صورت محدود | بررسی ایستای رابط کاربری؛ بدون مطالعه کاربردپذیری |
+| نگهداشت‌پذیری | رضایت‌بخش در مقیاس فعلی پروژه | ساختار ماژولار کد و آزمون‌های خودکار |
 
 ## ۵. محدودیت‌ها و فرصت‌های بهبود
 
@@ -210,10 +241,11 @@ python -m unittest discover -s test -v
 ۳. آزمون‌های امنیتی گسترده‌تری شامل بررسی وابستگی‌ها و درخواست‌های غیرمجاز یا نامعتبر اضافه شوند.  
 ۴. رفتار برنامه در حجم بالاتر وظایف و استفاده مکرر ارزیابی شود.  
 ۵. در محیط‌هایی که نشست‌ها باید پس از راه‌اندازی مجدد برنامه معتبر بمانند، استفاده از `SECRET_KEY` ثابت و تنظیم‌شده از طریق متغیر محیطی در نظر گرفته شود.  
-۶. در صورت تغییر ساختار پایگاه داده در نسخه‌های آینده، از سازوکار مهاجرت استفاده شود؛ زیرا `db.create_all()` ساختار جدول‌های موجود را تغییر نمی‌دهد.
+۶. در صورت تغییر ساختار پایگاه داده در نسخه‌های آینده، از سازوکار مهاجرت استفاده شود؛ زیرا `db.create_all()` ساختار جدول‌های موجود را تغییر نمی‌دهد.  
+۷. ماژول‌ها تا حد امکان مسئولیت مشخص و متمرکز داشته باشند و با هر تغییر در رفتار برنامه، آزمون‌های خودکار مرتبط نیز اضافه یا به‌روزرسانی شوند؛ با بزرگ‌تر شدن پروژه، بررسی پیچیدگی و نگهداشت‌پذیری نیز در نظر گرفته شود.
 
 ## ۶. نتیجه‌گیری
 
-بر اساس شواهد موجود، برنامه ROO MIZI در تناسب عملکردی و قابلیت اطمینان، در محدوده سناریوهای پوشش‌داده‌شده توسط آزمون‌های خودکار، عملکرد رضایت‌بخشی دارد. کنترل‌های امنیتی پایه پیاده‌سازی شده‌اند و بخشی از آن‌ها با آزمون بررسی شده‌اند. قابلیت تعامل در سطح پیاده‌سازی وجود دارد، اما برای نتیجه‌گیری کامل‌تر به ارزیابی دستی کاربردپذیری و دسترس‌پذیری نیاز است.
+بر اساس شواهد موجود، برنامه ROO MIZI در تناسب عملکردی و قابلیت اطمینان، در محدوده سناریوهای پوشش‌داده‌شده توسط آزمون‌های خودکار، عملکرد رضایت‌بخشی دارد. کنترل‌های امنیتی پایه پیاده‌سازی شده‌اند و بخشی از آن‌ها با آزمون بررسی شده‌اند. قابلیت تعامل در سطح پیاده‌سازی وجود دارد، اما برای نتیجه‌گیری کامل‌تر به ارزیابی دستی کاربردپذیری و دسترس‌پذیری نیاز است. نگهداشت‌پذیری در مقیاس فعلی پروژه رضایت‌بخش ارزیابی می‌شود؛ زیرا مسئولیت‌ها در ماژول‌های جداگانه قرار گرفته‌اند و آزمون‌های خودکار امکان بررسی رگرسیون را فراهم می‌کنند. این ارزیابی بر پایه سنجه‌های رسمی نگهداشت‌پذیری انجام نشده است.
 
 در اجرای ثبت‌شده، **۲۸ آزمون از ۲۸ آزمون موفق بوده‌اند (۱۰۰٪)**. این عدد فقط نرخ موفقیت مجموعه آزمون فعلی را نشان می‌دهد و تضمینی برای نبود نقص در نرم‌افزار یا سنجه‌ای کامل از کیفیت محصول نیست.
