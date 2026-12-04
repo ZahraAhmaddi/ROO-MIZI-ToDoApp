@@ -61,12 +61,19 @@ ROO-MIZI-ToDoApp/
 │   │   ├── Sprint1_Coordination_Meetings_Report.docx
 │   │   ├── Sprint1_Performance_Report.docx
 │   │   └── Sprint1_Review.docx
-│   └── Sprint2/
-│       ├── Product_Backlog.docx
-│       ├── Sprint2_Backlog.docx
-│       ├── Sprint2_Coordination_Meetings_Report.docx
-│       ├── Sprint2_Performance_Report.docx
-│       └── Sprint2_review.docx
+│   ├── Sprint2/
+│   │   ├── Product_Backlog.docx
+│   │   ├── Sprint2_Backlog.docx
+│   │   ├── Sprint2_Coordination_Meetings_Report.docx
+│   │   ├── Sprint2_Performance_Report.docx
+│   │   └── Sprint2_review.docx
+│   └── Phase2/
+│       ├── Bug_Report.md
+│       ├── Code_Review_Report.md
+│       ├── Final_Test_Report.md
+│       ├── Quality_Evaluation_Report.md
+│       ├── Test_Cases.md
+│       └── Test_Plan.md
 ├── test/
 │   └── test_task_validation.py
 ├── .gitignore
@@ -126,7 +133,7 @@ With the virtual environment activated, run:
 python -m unittest discover -s test -v
 ```
 
-The current suite contains **23 automated tests** covering input validation and field limits, task creation/editing/deletion, status changes, missing-task handling, board rendering and ordering, persistence across an application restart, and CSRF protection (including rejection of requests without a valid token).
+The current suite contains **28 automated tests** covering input validation and field limits, task creation/editing/deletion, status changes, missing-task handling, board rendering and ordering, persistence across an application restart, CSRF protection, and database rollback handling.
 
 ## Task Statuses
 
@@ -216,12 +223,19 @@ ROO-MIZI-ToDoApp/
 │   │   ├── Sprint1_Coordination_Meetings_Report.docx
 │   │   ├── Sprint1_Performance_Report.docx
 │   │   └── Sprint1_Review.docx
-│   └── Sprint2/
-│       ├── Product_Backlog.docx
-│       ├── Sprint2_Backlog.docx
-│       ├── Sprint2_Coordination_Meetings_Report.docx
-│       ├── Sprint2_Performance_Report.docx
-│       └── Sprint2_review.docx
+│   ├── Sprint2/
+│   │   ├── Product_Backlog.docx
+│   │   ├── Sprint2_Backlog.docx
+│   │   ├── Sprint2_Coordination_Meetings_Report.docx
+│   │   ├── Sprint2_Performance_Report.docx
+│   │   └── Sprint2_review.docx
+│   └── Phase2/
+│       ├── Bug_Report.md
+│       ├── Code_Review_Report.md
+│       ├── Final_Test_Report.md
+│       ├── Quality_Evaluation_Report.md
+│       ├── Test_Cases.md
+│       └── Test_Plan.md
 ├── test/
 │   └── test_task_validation.py
 ├── .gitignore
@@ -281,7 +295,7 @@ python run.py
 python -m unittest discover -s test -v
 ```
 
-مجموعه فعلی شامل **۲۳ تست خودکار** است و اعتبارسنجی ورودی‌ها و محدودیت طول فیلدها، ایجاد/ویرایش/حذف وظایف، تغییر وضعیت، مدیریت شناسه ناموجود، نمایش و ترتیب برد، ماندگاری اطلاعات پس از راه‌اندازی مجدد برنامه و محافظت CSRF (از جمله رد درخواست فاقد توکن معتبر) را پوشش می‌دهد.
+مجموعه فعلی شامل **۲۸ تست خودکار** است و اعتبارسنجی ورودی‌ها و محدودیت طول فیلدها، ایجاد/ویرایش/حذف وظایف، تغییر وضعیت، مدیریت شناسه ناموجود، نمایش و ترتیب برد، ماندگاری اطلاعات پس از راه‌اندازی مجدد برنامه، محافظت CSRF و مدیریت Rollback پایگاه داده را پوشش می‌دهد.
 
 ## وضعیت وظایف
 
