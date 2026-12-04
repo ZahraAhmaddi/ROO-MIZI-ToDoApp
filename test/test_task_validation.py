@@ -129,6 +129,18 @@ class TaskValidationTests(unittest.TestCase):
             self.assertEqual(task.description, "Keep this")
 
     def test_length_limits_accept_their_boundaries(self):
+        below_boundary_response = self.client.post(
+            "/add-task",
+            data={"title": "t" * 99, "description": "d" * 1999},
+            follow_redirects=True,
+        )
+
+        self.assertIn(b"Task created successfully.", below_boundary_response.data)
+        with self.app.app_context():
+            task = Task.query.one()
+            self.assertEqual(len(task.title), 99)
+            self.assertEqual(len(task.description), 1999)
+
         response = self.client.post(
             "/add-task",
             data={"title": "t" * 100, "description": "d" * 2000},
@@ -137,9 +149,10 @@ class TaskValidationTests(unittest.TestCase):
 
         self.assertIn(b"Task created successfully.", response.data)
         with self.app.app_context():
-            task = Task.query.one()
-            self.assertEqual(len(task.title), 100)
-            self.assertEqual(len(task.description), 2000)
+            tasks = Task.query.order_by(Task.id).all()
+            self.assertEqual(len(tasks), 2)
+            self.assertEqual(len(tasks[1].title), 100)
+            self.assertEqual(len(tasks[1].description), 2000)
 
 
     def test_add_task_uses_todo_as_default_status(self):
