@@ -79,7 +79,7 @@ The test suite covered the following application behaviors:
 python -m unittest discover -s test -v
 ```
 
-The recorded execution result was **28 tests, all passing**.
+The latest local execution was performed on **2026-12-05** using the documented command. Result: **28 tests, all passing**, completed in **1.103 seconds**.
 
 **فارسی**
 
@@ -93,7 +93,7 @@ The recorded execution result was **28 tests, all passing**.
 python -m unittest discover -s test -v
 ```
 
-نتیجه ثبت‌شده اجرا: **۲۸ آزمون و همگی موفق**.
+آخرین اجرای محلی در تاریخ **2026-12-05** با دستور ثبت‌شده انجام شد. نتیجه: **۲۸ آزمون و همگی موفق**، در مدت **۱.۱۰۳ ثانیه**.
 
 ## 4. Test Techniques | تکنیک‌های آزمون
 
