@@ -126,12 +126,13 @@ The target for the current automated suite is 100% passing tests. A passing test
 
 ## 10. Current Execution Status
 
-At the time this plan was prepared, the latest recorded automated execution was:
+Latest verified local execution (2026-12-05):
 
 - Tests executed: 28
 - Passed: 28
 - Failed: 0
 - Recorded pass rate: 100%
+- Execution time: 1.103 seconds
 
 This is a snapshot of the current test execution, not a substitute for recording individual actual results in the Test Cases document or preparing the Final Test Report.
 
@@ -273,12 +274,13 @@ This is a snapshot of the current test execution, not a substitute for recording
 
 ## ۱۰. وضعیت فعلی اجرای آزمون
 
-در زمان تهیه این برنامه، آخرین نتیجه ثبت‌شده اجرای خودکار به شرح زیر بوده است:
+آخرین اجرای محلی تأییدشده (2026-12-05):
 
 - تعداد آزمون اجراشده: ۲۸
 - تعداد موفق: ۲۸
 - تعداد ناموفق: ۰
 - نرخ موفقیت ثبت‌شده: ۱۰۰٪
+- زمان اجرا: ۱.۱۰۳ ثانیه
 
 این اطلاعات صرفاً تصویری از وضعیت فعلی اجرای آزمون‌هاست و جایگزین ثبت نتیجه واقعی هر مورد در سند Test Cases یا تهیه گزارش نهایی آزمون نیست.
 
