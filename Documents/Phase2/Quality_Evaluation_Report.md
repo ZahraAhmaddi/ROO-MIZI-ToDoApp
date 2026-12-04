@@ -9,7 +9,7 @@
 
 This report evaluates selected software product quality characteristics of ROO MIZI using the ISO/IEC 25010:2023 product quality model.
 
-The evaluation focuses on four characteristics relevant to the application's scope:
+The evaluation focuses on five characteristics relevant to the application's scope:
 - Functional Suitability
 - Reliability
 - Security
@@ -135,7 +135,7 @@ The recorded automated test execution achieved **28/28 passing tests (100%)**. T
 
 این گزارش، ویژگی‌های منتخب کیفیت محصول نرم‌افزاری ROO MIZI را بر اساس مدل کیفیت محصول استاندارد ISO/IEC 25010:2023 ارزیابی می‌کند.
 
-ارزیابی بر چهار ویژگی متناسب با محدوده برنامه تمرکز دارد:
+ارزیابی بر پنج ویژگی متناسب با محدوده برنامه تمرکز دارد:
 
 - تناسب عملکردی (Functional Suitability)
 - قابلیت اطمینان (Reliability)
