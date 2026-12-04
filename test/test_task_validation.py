@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 import tempfile
 from pathlib import Path
 
@@ -395,6 +396,93 @@ class TaskValidationTests(unittest.TestCase):
                     db.engine.dispose()
 
 
+
+    def test_add_rolls_back_when_commit_fails(self):
+        with patch.object(
+            db.session,
+            "commit",
+            side_effect=RuntimeError("simulated commit failure"),
+        ):
+            response = self.client.post(
+                "/add-task",
+                data={"title": "Will not be saved", "description": ""},
+                follow_redirects=True,
+            )
+
+        self.assertIn(b"Failed to save task. Please try again.", response.data)
+        with self.app.app_context():
+            self.assertEqual(Task.query.count(), 0)
+
+    def test_edit_rolls_back_when_commit_fails(self):
+        with self.app.app_context():
+            task = Task(title="Original", description="Original description")
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+
+        with patch.object(
+            db.session,
+            "commit",
+            side_effect=RuntimeError("simulated commit failure"),
+        ):
+            response = self.client.post(
+                f"/edit-task/{task_id}",
+                data={"title": "Changed", "description": "Changed description"},
+                follow_redirects=True,
+            )
+
+        self.assertIn(b"Failed to update task.", response.data)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertEqual(task.title, "Original")
+            self.assertEqual(task.description, "Original description")
+
+    def test_delete_rolls_back_when_commit_fails(self):
+        with self.app.app_context():
+            task = Task(title="Must remain")
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+
+        with patch.object(
+            db.session,
+            "commit",
+            side_effect=RuntimeError("simulated commit failure"),
+        ):
+            response = self.client.post(
+                f"/delete-task/{task_id}",
+                follow_redirects=True,
+            )
+
+        self.assertIn(b"Failed to delete task.", response.data)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertIsNotNone(task)
+            self.assertEqual(task.title, "Must remain")
+
+    def test_update_status_rolls_back_when_commit_fails(self):
+        with self.app.app_context():
+            task = Task(title="Status rollback")
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+
+        with patch.object(
+            db.session,
+            "commit",
+            side_effect=RuntimeError("simulated commit failure"),
+        ):
+            response = self.client.post(
+                f"/update-status/{task_id}",
+                data={"status": "IN_PROGRESS"},
+                follow_redirects=True,
+            )
+
+        self.assertIn(b"Failed to update task status.", response.data)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertEqual(task.status, "TODO")
+
 class CsrfProtectionTests(unittest.TestCase):
     def setUp(self):
         self.app = create_app({
@@ -447,6 +535,25 @@ class CsrfProtectionTests(unittest.TestCase):
         with self.app.app_context():
             task = Task.query.one()
             self.assertEqual(task.title, "Valid CSRF request")
+
+
+    def test_edit_without_csrf_token_is_rejected(self):
+        with self.app.app_context():
+            task = Task(title="Original title", description="Original description")
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+
+        response = self.client.post(
+            f"/edit-task/{task_id}",
+            data={"title": "Changed title", "description": "Changed description"},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertEqual(task.title, "Original title")
+            self.assertEqual(task.description, "Original description")
 
     def test_every_post_form_renders_a_csrf_token(self):
         with self.app.app_context():
