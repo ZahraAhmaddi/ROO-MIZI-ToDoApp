@@ -14,6 +14,12 @@ class Task(db.Model):
     # Default task status is TODO
     status = db.Column(db.String(20), nullable=False, default="TODO")
 
+    priority = db.Column(
+        db.String(10),
+        nullable=False,
+        default="Medium",
+        server_default="Medium"
+    )
     created_at = db.Column(
         db.DateTime,
         nullable=False,

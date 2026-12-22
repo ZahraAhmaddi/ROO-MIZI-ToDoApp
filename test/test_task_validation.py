@@ -17,6 +17,9 @@ class TaskValidationTests(unittest.TestCase):
         })
         self.client = self.app.test_client()
 
+        with self.app.app_context():
+            db.create_all()
+
     def tearDown(self):
         with self.app.app_context():
             db.session.remove()
@@ -365,6 +368,10 @@ class TaskValidationTests(unittest.TestCase):
             })
 
             try:
+                # Tests manage their own schema; production uses Flask-Migrate.
+                with first_app.app_context():
+                    db.create_all()
+
                 first_client = first_app.test_client()
 
                 response = first_client.post(
@@ -495,7 +502,98 @@ class TaskValidationTests(unittest.TestCase):
         with self.app.app_context():
             task = db.session.get(Task, task_id)
             self.assertEqual(task.status, "TODO")
+    def test_add_task_accepts_valid_priority(self):
+        response = self.client.post(
+            "/add-task",
+            data={
+                "title": "High priority task",
+                "description": "",
+                "priority": "High"
+            },
+            follow_redirects=True
+        )
+        self.assertIn(b"Task created successfully.", response.data)
+        with self.app.app_context():
+            task = Task.query.one()
+            self.assertEqual(task.priority, "High")
 
+
+    def test_add_task_rejects_invalid_priority(self):
+        response = self.client.post(
+            "/add-task",
+            data={
+                "title": "Task with invalid priority",
+                "description": "",
+                "priority": "Urgent",
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"Invalid task priority.", response.data)
+        with self.app.app_context():
+            self.assertEqual(Task.query.count(), 0)
+
+    def test_edit_task_accepts_valid_priority(self):
+        with self.app.app_context():
+            task = Task(title="Task to edit")
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+
+        response = self.client.post(
+            f"/edit-task/{task_id}",
+            data={
+                "title": "Edited task",
+                "description": "",
+                "priority": "Low"
+            },
+            follow_redirects=True
+        )
+        self.assertIn(b"Task updated successfully.", response.data)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertEqual(task.priority, "Low")
+
+    def test_edit_task_rejects_invalid_priority(self):
+        with self.app.app_context():
+            task = Task(title="Keep priority", priority="Medium")
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+
+        response = self.client.post(
+            f"/edit-task/{task_id}",
+            data={
+                "title": "Edited task",
+                "description": "",
+                "priority": "Urgent",
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"Invalid task priority.", response.data)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertEqual(task.priority, "Medium")  # Default priority remains unchanged
+
+    def test_edit_task_preserves_priority_when_not_provided(self):
+        with self.app.app_context():
+            task = Task(title="Existing task", priority="High")
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+
+        response = self.client.post(
+            f"/edit-task/{task_id}",
+            data={
+                "title": "Edited task",
+                "description": "",
+                # No priority field provided
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"Task updated successfully.", response.data)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertEqual(task.priority, "High")  # Priority remains unchanged
 class CsrfProtectionTests(unittest.TestCase):
     def setUp(self):
         self.app = create_app({
@@ -504,6 +602,9 @@ class CsrfProtectionTests(unittest.TestCase):
             "SQLALCHEMY_DATABASE_URI": "sqlite://",
         })
         self.client = self.app.test_client()
+
+        with self.app.app_context():
+            db.create_all()
 
     def tearDown(self):
         with self.app.app_context():
