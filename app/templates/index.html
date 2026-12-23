@@ -224,6 +224,12 @@
         <input id="title" name="title" type="text" maxlength="100" placeholder="What needs to be done?" required>
         <label for="description">Description <span class="optional">(optional)</span></label>
         <textarea id="description" name="description" rows="4" maxlength="2000" placeholder="Add a few details..."></textarea>
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          <option value="Low">Low</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="High">High</option>
+        </select>
         <div class="dialog-actions">
           <a class="pixel-button" href="#">Cancel</a>
           <button class="pixel-button primary-button" type="submit">Save task</button>
