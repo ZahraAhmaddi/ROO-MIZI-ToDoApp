@@ -42,6 +42,12 @@
       <input id="edit-title-input-{{ task.id }}" name="title" type="text" value="{{ task.title }}" maxlength="100" required>
       <label for="edit-description-{{ task.id }}">Description <span class="optional">(optional)</span></label>
       <textarea id="edit-description-{{ task.id }}" name="description" rows="4" maxlength="2000">{{ task.description or '' }}</textarea>
+      <label for="edit-priority-{{ task.id }}">Priority</label>
+    <select id="edit-priority-{{ task.id }}" name="priority">
+      <option value="Low" {% if task.priority == 'Low' %}selected{% endif %}>Low</option>
+      <option value="Medium" {% if task.priority == 'Medium' %}selected{% endif %}>Medium</option>
+      <option value="High" {% if task.priority == 'High' %}selected{% endif %}>High</option>
+   </select>
       <div class="dialog-actions"><a class="pixel-button" href="#">Cancel</a><button class="pixel-button primary-button" type="submit">Save changes</button></div>
     </form>
   </section>
