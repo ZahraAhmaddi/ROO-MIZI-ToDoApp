@@ -175,3 +175,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   position: relative;
   top: -7px;
 }
+.priority-badge{display:inline-block;width:fit-content;margin-top:8px;padding:4px 10px;border:2px solid var(--line);font:18px 'VT323',monospace;font-weight:700;letter-spacing:1px;color:var(--ink);}
+.priority-low{background:#DCE8C9;border-color:#788D58;color:#39452C;}
+.priority-medium{background:#F5E6AE;border-color:#B99A43;color:#594719;}
+.priority-high{background:#F4C8CE;border-color:#C66D7B;color:#713A45;}

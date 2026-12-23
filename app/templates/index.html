@@ -66,7 +66,9 @@
 </div>
 {% endif %}
 {% endmacro %}
-
+{% macro task_priority(task) %}
+<span class="priority-badge priority-{{ task.priority|lower }}">{{ task.priority }}</span>
+{% endmacro %}
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
@@ -124,6 +126,7 @@
                 {{ task_controls(task) }}
               </div>
               {{ task_description(task) }}
+              {{ task_priority(task) }}
               <p class="task-meta">Created {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
               <div class="status-actions">
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
@@ -158,6 +161,7 @@
                 {{ task_controls(task) }}
               </div>
               {{ task_description(task) }}
+              {{ task_priority(task) }}
               <p class="task-meta">Created {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
               <div class="status-actions">
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
@@ -192,6 +196,7 @@
                 {{ task_controls(task) }}
               </div>
               {{ task_description(task) }}
+              {{ task_priority(task) }}
               <p class="task-meta">Created {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
               <div class="status-actions">
                 <form action="{{ url_for('update_status', task_id=task.id) }}" method="POST">
