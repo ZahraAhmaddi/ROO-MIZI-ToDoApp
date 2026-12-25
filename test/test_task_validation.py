@@ -594,6 +594,42 @@ class TaskValidationTests(unittest.TestCase):
         with self.app.app_context():
             task = db.session.get(Task, task_id)
             self.assertEqual(task.priority, "High")  # Priority remains unchanged
+    def test_add_task_uses_medium_as_default_priority(self):
+        response = self.client.post(
+            "/add-task",
+            data={
+                "title": "Default priority task",
+                "description": "",
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"Task created successfully.", response.data)
+        with self.app.app_context():
+            task = Task.query.one()
+            self.assertEqual(task.priority, "Medium")
+    def test_edit_task_changes_priority_from_medium_to_high_and_displays_it(self):
+        with self.app.app_context():
+            task = Task(
+                title="Priority change task",
+                priority="Medium"
+            )
+            db.session.add(task)
+            db.session.commit()
+            task_id = task.id
+        response = self.client.post(
+            f"/edit-task/{task_id}",
+            data={
+                "title": "Priority change task",
+                "description": "",
+                "priority": "High",
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"Task updated successfully.", response.data)
+        self.assertIn(b"High", response.data)
+        with self.app.app_context():
+            task = db.session.get(Task, task_id)
+            self.assertEqual(task.priority, "High")
 class CsrfProtectionTests(unittest.TestCase):
     def setUp(self):
         self.app = create_app({
