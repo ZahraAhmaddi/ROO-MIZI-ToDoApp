@@ -611,7 +611,6 @@ class TaskValidationTests(unittest.TestCase):
         with self.app.app_context():
             task = db.session.get(Task, task_id)
             self.assertEqual(task.priority, "Medium")  # Default priority remains unchanged
-
     def test_edit_task_preserves_priority_when_not_provided(self):
         with self.app.app_context():
             task = Task(title="Existing task", priority="High")
