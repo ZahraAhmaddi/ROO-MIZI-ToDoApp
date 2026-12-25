@@ -180,7 +180,32 @@ Each task stores:
 
 ## Configuration
 
-The application reads its database connection string from `DATABASE_URL` (default: `sqlite:///tasks.db`) and its Flask secret key from the `SECRET_KEY` environment variable. If it is not set, a temporary random key is generated for local development; sessions and CSRF tokens will not remain valid after restarting the application. For deployment, configure a long, random, private `SECRET_KEY` through the hosting environment and keep it stable between restarts. Never commit the secret to the repository. All POST forms are protected by Flask-WTF CSRF validation.
+The application reads configuration from environment variables:
+
+- `DATABASE_URL`: SQLAlchemy database connection string. Defaults to `sqlite:///tasks.db` (the local SQLite database used by the application).
+- `SECRET_KEY`: Flask signing key used for sessions and CSRF protection. If omitted, the application generates a temporary random key. Sessions and CSRF tokens will become invalid after the application restarts.
+
+Set the variables in the terminal before starting the application.
+
+**Windows (PowerShell):**
+
+```powershell
+$env:DATABASE_URL = "sqlite:///tasks.db"
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+python run.py
+```
+
+**Linux / macOS:**
+
+```bash
+export DATABASE_URL="sqlite:///tasks.db"
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+python run.py
+```
+
+The commands above generate a new secret key for the current terminal session. For deployment or persistent use, configure a long, random, private `SECRET_KEY` in the hosting environment and keep it stable between restarts. Never commit secret values to the repository.
+
+The application reads environment variables directly; it does **not** automatically load values from a `.env` file. A `.env` file must be loaded by your development environment or another environment-variable loader before starting the application. Keep real `.env` files and secrets out of version control. All POST forms are protected by Flask-WTF CSRF validation.
 
 ## Development
 
@@ -362,7 +387,32 @@ flask --app run db upgrade
 
 ## تنظیمات
 
-آدرس پایگاه داده از متغیر محیطی `DATABASE_URL` (با مقدار پیش‌فرض `sqlite:///tasks.db`) و کلید امنیتی Flask از متغیر محیطی `SECRET_KEY` خوانده می‌شود. اگر این متغیر تنظیم نشده باشد، برای اجرای محلی یک کلید تصادفی موقت ساخته می‌شود؛ در نتیجه نشست‌ها و توکن‌های CSRF پس از راه‌اندازی مجدد معتبر نخواهند ماند. برای استقرار، یک کلید تصادفی، خصوصی و ثابت در متغیرهای محیطی میزبان تنظیم کنید و آن را در مخزن قرار ندهید. تمام فرم‌های POST با Flask-WTF در برابر CSRF محافظت می‌شوند.
+برنامه تنظیمات خود را از متغیرهای محیطی سیستم دریافت می‌کند:
+
+- `DATABASE_URL`: رشته اتصال پایگاه داده. مقدار پیش‌فرض `sqlite:///tasks.db` است و از پایگاه داده محلی SQLite استفاده می‌کند.
+- `SECRET_KEY`: کلید امضای Flask برای مدیریت نشست‌ها و محافظت CSRF. اگر تنظیم نشده باشد، برنامه یک کلید تصادفی موقت تولید می‌کند؛ در این حالت نشست‌ها و توکن‌های CSRF پس از راه‌اندازی مجدد برنامه معتبر نخواهند ماند.
+
+متغیرها را پیش از اجرای برنامه در ترمینال تنظیم کنید.
+
+**ویندوز (PowerShell):**
+
+```powershell
+$env:DATABASE_URL = "sqlite:///tasks.db"
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+python run.py
+```
+
+**Linux / macOS:**
+
+```bash
+export DATABASE_URL="sqlite:///tasks.db"
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+python run.py
+```
+
+دستورهای بالا برای همان نشست ترمینال یک کلید جدید تولید می‌کنند. برای استقرار یا استفاده پایدار، یک مقدار تصادفی، طولانی و خصوصی برای `SECRET_KEY` در محیط میزبان تنظیم کنید و آن را بین راه‌اندازی‌ها ثابت نگه دارید. مقدار واقعی کلید را هرگز در مخزن Git ثبت نکنید.
+
+برنامه متغیرهای محیطی سیستم را مستقیماً می‌خواند و فایل `.env` را به‌صورت خودکار بارگذاری نمی‌کند. اگر از فایل `.env` استفاده می‌کنید، محیط توسعه یا یک ابزار بارگذاری متغیرهای محیطی باید پیش از اجرای برنامه آن را بارگذاری کند. فایل واقعی `.env` و مقادیر محرمانه را در Git ثبت نکنید. تمام فرم‌های POST با Flask-WTF در برابر CSRF محافظت می‌شوند.
 
 ## روند توسعه
 
