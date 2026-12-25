@@ -1,6 +1,6 @@
 # ROO MIZI | Task Management App
 
-A pixel-art, web-based task management application built with Python, Flask, Flask-SQLAlchemy, and SQLite.
+A pixel-art, web-based task management application built with Python, Flask, Flask-SQLAlchemy, Flask-WTF, Flask-Migrate, and SQLite.
 
 [English](#english) | [فارسی](#فارسی)
 
@@ -17,11 +17,14 @@ ROO MIZI is a task management web application developed as part of a Software En
 - **Create tasks:** Add a task with a required title and an optional description.
 - **View tasks:** Display tasks in the To Do, In Progress, and Completed columns.
 - **Change task status:** Move tasks between the three status columns.
-- **Edit tasks:** Update a task's title and description.
+- **Task priorities:** Assign Low, Medium, or High priority when creating or editing a task; new tasks default to Medium.
+- **Priority display:** Show each task's priority on the task board.
+- **Edit tasks:** Update a task's title, description, and priority.
 - **Delete tasks:** Remove tasks after confirmation.
-- **Input validation:** Trim input, reject empty or invisible titles, reject unsupported control characters, and enforce field-length limits.
+- **Input validation:** Trim input, reject empty or invisible titles, reject unsupported control characters, validate priority values, and enforce field-length limits.
 - **Task limits:** Titles can contain up to 100 characters; descriptions can contain up to 2,000 characters.
 - **Persistent storage:** Save task data in a local SQLite database.
+- **Database migrations:** Manage schema changes with Flask-Migrate; existing tasks receive Medium priority when the priority migration is applied.
 - **Creation timestamps:** Display when each task was created.
 - **Task details:** View a task's description in a separate dialog.
 - **Column counters and empty states:** Show the number of tasks in each column and a clear state when a column is empty.
@@ -35,6 +38,7 @@ ROO MIZI is a task management web application developed as part of a Software En
 - Flask
 - Flask-SQLAlchemy
 - Flask-WTF (CSRF protection)
+- Flask-Migrate (database schema migrations)
 - SQLite
 - HTML, CSS, and JavaScript
 - Jinja templates
@@ -54,26 +58,18 @@ ROO-MIZI-ToDoApp/
 │       │   └── style.css
 │       └── js/
 │           └── main.js
+├── migrations/
+│   ├── versions/
+│   │   ├── 0001_initial_schema.py
+│   │   └── 1a7434d77d1f_add_priority_to_tasks.py
+│   ├── alembic.ini
+│   ├── env.py
+│   ├── README
+│   └── script.py.mako
 ├── Documents/
 │   ├── Sprint1/
-│   │   ├── Product_Backlog.docx
-│   │   ├── Sprint1_Backlog.docx
-│   │   ├── Sprint1_Coordination_Meetings_Report.docx
-│   │   ├── Sprint1_Performance_Report.docx
-│   │   └── Sprint1_Review.docx
 │   ├── Sprint2/
-│   │   ├── Product_Backlog.docx
-│   │   ├── Sprint2_Backlog.docx
-│   │   ├── Sprint2_Coordination_Meetings_Report.docx
-│   │   ├── Sprint2_Performance_Report.docx
-│   │   └── Sprint2_review.docx
 │   └── Phase2/
-│       ├── 1_Quality_Report.docx
-│       ├── 2_Code_Review.docx
-│       ├── 3_Test_Plan.docx
-│       ├── 4_Test_Cases.docx
-│       ├── 5_Bug_Report.docx
-│       └── 6_Final_Test_Report.docx
 ├── test/
 │   └── test_task_validation.py
 ├── .gitignore
@@ -91,13 +87,11 @@ git clone https://github.com/ZahraAhmaddi/ROO-MIZI-ToDoApp.git
 cd ROO-MIZI-ToDoApp
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 ```bash
 python -m venv .venv
 ```
-
-### 3. Activate the virtual environment
 
 **Windows (PowerShell):**
 
@@ -111,10 +105,18 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-### 4. Install dependencies
+### 3. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+### 4. Initialize or upgrade the database
+
+Apply the committed migrations before the first run, and whenever you pull a change that includes new database migrations:
+
+```bash
+flask --app run db upgrade
 ```
 
 ### 5. Run the application
@@ -133,7 +135,7 @@ With the virtual environment activated, run:
 python -m unittest discover -s test -v
 ```
 
-The current suite contains **28 automated tests** covering input validation and field limits, task creation/editing/deletion, status changes, missing-task handling, board rendering and ordering, persistence across an application restart, CSRF protection, and database rollback handling.
+The current suite contains **35 automated tests** covering input validation and field limits, task creation/editing/deletion, priority validation and defaults, status changes, missing-task handling, board rendering and ordering, persistence across an application restart, CSRF protection, and database rollback handling.
 
 ## Task Statuses
 
@@ -145,22 +147,47 @@ The current suite contains **28 automated tests** covering input validation and 
 
 New tasks are created with the TODO status by default.
 
+## Task Priorities
+
+| Priority | Meaning |
+|---|---|
+| Low | Low importance |
+| Medium | Normal importance; default for new tasks |
+| High | High importance |
+
+Priority can be selected when creating or editing a task. Existing tasks are assigned Medium by the priority database migration.
+
 ## Data Storage
 
-The application uses SQLite through Flask-SQLAlchemy. The local database and its tables are created automatically when the application starts for the first time. No separate database initialization command is required.
+The application uses SQLite through Flask-SQLAlchemy. Database tables are managed through version-controlled migrations with Flask-Migrate; they are **not** created automatically by the application factory.
 
-The database file is intentionally excluded from version control; each local installation maintains its own task data. The application does not automatically alter existing table schemas when model definitions change.
+For a fresh installation, run `flask --app run db upgrade` after installing dependencies and before starting the application. Run the same command after pulling new migration files.
+
+The database file is intentionally excluded from version control; each local installation maintains its own task data. To create a migration after changing a model during development, run:
+
+```bash
+flask --app run db migrate -m "describe schema change"
+flask --app run db upgrade
+```
 
 Each task stores:
 - A unique ID
 - A title (maximum 100 characters)
 - An optional description (maximum 2,000 characters)
 - A status (TODO, IN_PROGRESS, or DONE)
+- A priority (Low, Medium, or High; defaults to Medium)
 - A creation timestamp
 
 ## Configuration
 
-The application reads its database connection string from `DATABASE_URL` (default: `sqlite:///tasks.db`) and its Flask secret key from the `SECRET_KEY` environment variable. If it is not set, a temporary random key is generated for local development; sessions and CSRF tokens will not remain valid after restarting the application. For deployment, configure a long, random, private `SECRET_KEY` through the hosting environment and keep it stable between restarts. Never commit the secret to the repository. All POST forms are protected by Flask-WTF CSRF validation.
+The application uses the following environment variables:
+
+- `DATABASE_URL`: Database connection string (default: `sqlite:///tasks.db`).
+- `SECRET_KEY`: Flask secret key. If not provided, a temporary random key is generated for local development.
+
+For production deployment, set a secure and persistent `SECRET_KEY` through the hosting environment. Never commit secret values to the repository.
+
+All POST forms are protected by Flask-WTF CSRF validation.
 
 ## Development
 
@@ -179,17 +206,20 @@ This project is developed for a Software Engineering course using the Scrum fram
 - **ثبت وظیفه:** افزودن وظیفه با عنوان الزامی و توضیحات اختیاری.
 - **مشاهده وظایف:** نمایش وظایف در ستون‌های «انجام‌نشده»، «در حال انجام» و «انجام‌شده».
 - **تغییر وضعیت:** انتقال وظایف بین سه ستون وضعیت.
-- **ویرایش وظیفه:** تغییر عنوان و توضیحات وظیفه.
+- **اولویت وظایف:** تعیین اولویت کم (Low)، متوسط (Medium) یا زیاد (High) هنگام ثبت یا ویرایش وظیفه؛ مقدار پیش‌فرض وظایف جدید Medium است.
+- **نمایش اولویت:** نمایش اولویت هر وظیفه روی برد.
+- **ویرایش وظیفه:** تغییر عنوان، توضیحات و اولویت وظیفه.
 - **حذف وظیفه:** حذف وظیفه پس از نمایش پنجره تأیید.
-- **اعتبارسنجی ورودی‌ها:** جلوگیری از ثبت عنوان خالی یا نامرئی، کنترل نویسه‌های نامعتبر و محدودیت طول فیلدها.
+- **اعتبارسنجی ورودی‌ها:** جلوگیری از ثبت عنوان خالی یا نامرئی، کنترل نویسه‌های نامعتبر، اعتبارسنجی مقدار اولویت و محدودیت طول فیلدها.
 - **محدودیت طول:** حداکثر ۱۰۰ نویسه برای عنوان و ۲۰۰۰ نویسه برای توضیحات.
 - **ذخیره‌سازی پایدار:** نگهداری اطلاعات در پایگاه داده محلی SQLite.
+- **مدیریت مهاجرت دیتابیس:** مدیریت تغییرات ساختار پایگاه داده با Flask-Migrate؛ پس از اجرای مهاجرت مربوط به اولویت، وظایف قبلی نیز اولویت Medium دریافت می‌کنند.
 - **زمان ایجاد:** نمایش زمان ثبت هر وظیفه.
 - **جزئیات وظیفه:** نمایش توضیحات هر وظیفه در پنجره‌ای جداگانه.
 - **شمارنده ستون‌ها و حالت خالی:** نمایش تعداد وظایف هر ستون و پیام مناسب برای ستون‌های بدون وظیفه.
 - **پیام‌های بازخورد:** نمایش پیام موفقیت یا خطا پس از عملیات کاربر.
-- **مرتب‌سازی وظایف:** نمایش وظایف بر اساس جدیدترین زمان ایجاد.
 - **رابط کاربری پیکسلی:** طراحی واکنش‌گرای برد وظایف با پوسته روشن و تاریک و ذخیره ترجیح پوسته کاربر.
+- **مرتب‌سازی وظایف:** نمایش وظایف بر اساس جدیدترین زمان ایجاد.
 
 ## فناوری‌های مورد استفاده
 
@@ -197,6 +227,7 @@ This project is developed for a Software Engineering course using the Scrum fram
 - Flask
 - Flask-SQLAlchemy
 - Flask-WTF (محافظت در برابر CSRF)
+- Flask-Migrate (مدیریت مهاجرت‌های پایگاه داده)
 - SQLite
 - HTML، CSS و JavaScript
 - قالب‌های Jinja
@@ -216,26 +247,18 @@ ROO-MIZI-ToDoApp/
 │       │   └── style.css
 │       └── js/
 │           └── main.js
+├── migrations/
+│   ├── versions/
+│   │   ├── 0001_initial_schema.py
+│   │   └── 1a7434d77d1f_add_priority_to_tasks.py
+│   ├── alembic.ini
+│   ├── env.py
+│   ├── README
+│   └── script.py.mako
 ├── Documents/
 │   ├── Sprint1/
-│   │   ├── Product_Backlog.docx
-│   │   ├── Sprint1_Backlog.docx
-│   │   ├── Sprint1_Coordination_Meetings_Report.docx
-│   │   ├── Sprint1_Performance_Report.docx
-│   │   └── Sprint1_Review.docx
 │   ├── Sprint2/
-│   │   ├── Product_Backlog.docx
-│   │   ├── Sprint2_Backlog.docx
-│   │   ├── Sprint2_Coordination_Meetings_Report.docx
-│   │   ├── Sprint2_Performance_Report.docx
-│   │   └── Sprint2_review.docx
 │   └── Phase2/
-│       ├── 1_Quality_Report.docx
-│       ├── 2_Code_Review.docx
-│       ├── 3_Test_Plan.docx
-│       ├── 4_Test_Cases.docx
-│       ├── 5_Bug_Report.docx
-│       └── 6_Final_Test_Report.docx
 ├── test/
 │   └── test_task_validation.py
 ├── .gitignore
@@ -253,13 +276,11 @@ git clone https://github.com/ZahraAhmaddi/ROO-MIZI-ToDoApp.git
 cd ROO-MIZI-ToDoApp
 ```
 
-### ۲. ایجاد محیط مجازی
+### ۲. ایجاد و فعال‌سازی محیط مجازی
 
 ```bash
 python -m venv .venv
 ```
-
-### ۳. فعال‌سازی محیط مجازی
 
 **ویندوز (PowerShell):**
 
@@ -273,10 +294,18 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-### ۴. نصب وابستگی‌ها
+### ۳. نصب وابستگی‌ها
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+### ۴. ایجاد یا به‌روزرسانی ساختار پایگاه داده
+
+پیش از اولین اجرای برنامه و همچنین پس از دریافت تغییراتی که شامل فایل مهاجرت جدید هستند، دستور زیر را اجرا کنید:
+
+```bash
+flask --app run db upgrade
 ```
 
 ### ۵. اجرای برنامه
@@ -295,7 +324,7 @@ python run.py
 python -m unittest discover -s test -v
 ```
 
-مجموعه فعلی شامل **۲۸ تست خودکار** است و اعتبارسنجی ورودی‌ها و محدودیت طول فیلدها، ایجاد/ویرایش/حذف وظایف، تغییر وضعیت، مدیریت شناسه ناموجود، نمایش و ترتیب برد، ماندگاری اطلاعات پس از راه‌اندازی مجدد برنامه، محافظت CSRF و مدیریت Rollback پایگاه داده را پوشش می‌دهد.
+مجموعه فعلی شامل **۳۵ تست خودکار** است و اعتبارسنجی ورودی‌ها و محدودیت طول فیلدها، ایجاد/ویرایش/حذف وظایف، اعتبارسنجی و مقدار پیش‌فرض اولویت، تغییر وضعیت، مدیریت شناسه ناموجود، نمایش و ترتیب برد، ماندگاری اطلاعات پس از راه‌اندازی مجدد برنامه، محافظت CSRF و مدیریت Rollback پایگاه داده را پوشش می‌دهد.
 
 ## وضعیت وظایف
 
@@ -307,17 +336,47 @@ python -m unittest discover -s test -v
 
 تمام وظایف جدید به‌صورت پیش‌فرض با وضعیت TODO ثبت می‌شوند.
 
+## اولویت وظایف
+
+| اولویت | توضیح |
+|---|---|
+| Low | اهمیت کم |
+| Medium | اهمیت معمول؛ مقدار پیش‌فرض وظایف جدید |
+| High | اهمیت زیاد |
+
+اولویت هنگام ثبت یا ویرایش وظیفه قابل انتخاب است. با اجرای مهاجرت پایگاه داده مربوط به اولویت، وظایف قبلی نیز مقدار Medium دریافت می‌کنند.
+
 ## ذخیره‌سازی اطلاعات
 
-برای ذخیره اطلاعات از SQLite و Flask-SQLAlchemy استفاده می‌شود. پایگاه داده و جدول‌های آن در اولین اجرای برنامه به‌صورت خودکار ایجاد می‌شوند و نیازی به اجرای دستور جداگانه برای راه‌اندازی دیتابیس نیست.
+برای ذخیره اطلاعات از SQLite و Flask-SQLAlchemy استفاده می‌شود. ساختار جدول‌های پایگاه داده از طریق مهاجرت‌های نسخه‌بندی‌شده و با Flask-Migrate مدیریت می‌شود؛ جدول‌ها در app factory به‌صورت خودکار ایجاد نمی‌شوند.
 
-فایل پایگاه داده عمداً در Git ثبت نمی‌شود و هر نصب محلی اطلاعات وظایف مستقل خود را دارد. تغییر مدل‌ها باعث تغییر خودکار ساختار جدول‌های موجود نمی‌شود.
+در نصب تازه، پس از نصب وابستگی‌ها و پیش از اجرای برنامه، دستور `flask --app run db upgrade` را اجرا کنید. پس از دریافت فایل‌های مهاجرت جدید نیز همین دستور را اجرا کنید.
 
-اطلاعات هر وظیفه شامل شناسه یکتا، عنوان، توضیحات اختیاری، وضعیت و زمان ایجاد است.
+فایل پایگاه داده عمداً در Git ثبت نمی‌شود و هر نصب محلی اطلاعات وظایف مستقل خود را دارد. هنگام تغییر مدل‌ها در فرایند توسعه، برای ساخت و اعمال مهاجرت از دستورهای زیر استفاده کنید:
+
+```bash
+flask --app run db migrate -m "describe schema change"
+flask --app run db upgrade
+```
+
+اطلاعات هر وظیفه شامل موارد زیر است:
+- شناسه یکتا
+- عنوان (حداکثر ۱۰۰ نویسه)
+- توضیحات اختیاری (حداکثر ۲۰۰۰ نویسه)
+- وضعیت (TODO، IN_PROGRESS یا DONE)
+- اولویت (Low، Medium یا High؛ مقدار پیش‌فرض Medium)
+- زمان ایجاد
 
 ## تنظیمات
 
-آدرس پایگاه داده از متغیر محیطی `DATABASE_URL` (با مقدار پیش‌فرض `sqlite:///tasks.db`) و کلید امنیتی Flask از متغیر محیطی `SECRET_KEY` خوانده می‌شود. اگر این متغیر تنظیم نشده باشد، برای اجرای محلی یک کلید تصادفی موقت ساخته می‌شود؛ در نتیجه نشست‌ها و توکن‌های CSRF پس از راه‌اندازی مجدد معتبر نخواهند ماند. برای استقرار، یک کلید تصادفی، خصوصی و ثابت در متغیرهای محیطی میزبان تنظیم کنید و آن را در مخزن قرار ندهید. تمام فرم‌های POST با Flask-WTF در برابر CSRF محافظت می‌شوند.
+برنامه از متغیرهای محیطی زیر استفاده می‌کند:
+
+- `DATABASE_URL`: آدرس اتصال به پایگاه داده (مقدار پیش‌فرض: `sqlite:///tasks.db`).
+- `SECRET_KEY`: کلید امنیتی Flask. در صورت تنظیم‌نشدن، برنامه برای توسعه محلی یک کلید تصادفی موقت تولید می‌کند.
+
+در محیط عملیاتی باید یک `SECRET_KEY` امن و ثابت از طریق تنظیمات محیط میزبان تعیین شود. مقادیر محرمانه را هرگز در مخزن Git ثبت نکنید.
+
+تمام فرم‌های POST با استفاده از Flask-WTF در برابر CSRF محافظت می‌شوند.
 
 ## روند توسعه
 
