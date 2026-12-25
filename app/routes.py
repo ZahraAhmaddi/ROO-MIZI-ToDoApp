@@ -8,6 +8,13 @@ from app.models import Task
 MAX_TITLE_LENGTH = 100
 MAX_DESCRIPTION_LENGTH = 2000
 
+ALLOWED_PRIORITIES = {"Low", "Medium", "High"}
+def validate_priority(priority):
+    priority = priority.strip().capitalize()
+    if priority not in ALLOWED_PRIORITIES:
+        return None, "Invalid task priority."
+    return priority, None
+
 
 def _has_invalid_control_characters(value, allow_multiline=False):
     allowed_controls = "\r\n\t" if allow_multiline else ""
@@ -90,16 +97,20 @@ def init_routes(app):
             request.form.get("title", ""),
             request.form.get("description", "")
         )
-
         if errors:
             for error in errors:
                 flash(error, "error")
             return redirect(url_for("index"))
-
+        priority_value = request.form.get("priority", "Medium")
+        priority, priority_error = validate_priority(priority_value)
+        if priority_error:
+            flash(priority_error, "error")
+            return redirect(url_for("index"))
         new_task = Task(
             title=title,
             description=description,
-            status="TODO"
+            status="TODO",
+            priority=priority
         )
 
         try:
@@ -151,15 +162,24 @@ def init_routes(app):
             request.form.get("title", ""),
             request.form.get("description", "")
         )
-
         if errors:
             for error in errors:
                 flash(error, "error")
             return redirect(url_for("index"))
 
+        priority_value = request.form.get("priority")
+        if priority_value is None:
+            priority = task.priority
+        else:
+            priority, priority_error = validate_priority(priority_value)
+            if priority_error:
+                flash(priority_error, "error")
+                return redirect(url_for("index"))
+
         try:
             task.title = title
             task.description = description
+            task.priority = priority
             db.session.commit()
             flash("Task updated successfully.", "success")
         except Exception:
