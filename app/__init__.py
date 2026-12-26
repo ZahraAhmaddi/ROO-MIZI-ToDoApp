@@ -1,13 +1,13 @@
 import os
 import secrets
-
+from flask_migrate import Migrate
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect, generate_csrf
 
 db = SQLAlchemy()
+migrate = Migrate()
 csrf = CSRFProtect()
-
 
 def create_app(test_config=None):
     app = Flask(__name__)
@@ -24,6 +24,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+    migrate.init_app(app, db)
     csrf.init_app(app)
 
     # Make the token helper available to every Jinja template.
@@ -31,11 +32,8 @@ def create_app(test_config=None):
     def inject_csrf_token():
         return {"csrf_token": generate_csrf}
 
-    # Register models and create missing tables for a new local installation.
+    # Register models
     from app.models import Task
-
-    with app.app_context():
-        db.create_all()
 
     from app.routes import init_routes
     init_routes(app)
